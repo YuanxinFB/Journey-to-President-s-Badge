@@ -10,7 +10,10 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=centered-left-badges">
+  <link rel="stylesheet" href="styles.css?v=phone-description">
+  <link rel="stylesheet" href="badge-academy.css?v=phone-description">
+  <link rel="stylesheet" href="academy-library.css?v=brigade-palette">
+  <link rel="stylesheet" href="site-tour.css?v=brigade-pulse">
   <link rel="icon" type="image/png" href="image/J2PB_LOGO.png">
   <link rel="apple-touch-icon" href="image/J2PB_LOGO.png">
   <!-- SEO & Social Media -->
@@ -26,7 +29,7 @@
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let alreadyPlayed = false;
       try { alreadyPlayed = sessionStorage.getItem('j2pb-intro-played') === 'yes'; } catch (_) {}
-      if (reducedMotion || alreadyPlayed) return;
+      if (reducedMotion || alreadyPlayed || /^#(?:academy(?:\/|$)|target-badge$|drill-studio$|requirements$)/.test(location.hash)) return;
 
       const overlay = document.createElement('div');
       overlay.className = 'site-intro';
@@ -51,6 +54,7 @@
         video.pause();
         overlay.remove();
         try { sessionStorage.setItem('j2pb-intro-played', 'yes'); } catch (_) {}
+        document.dispatchEvent(new Event('siteintroend'));
       };
       const timeout = setTimeout(finish, 12000);
       skip.addEventListener('click', finish);
@@ -94,6 +98,7 @@
       <div class="header-content">
         <img src="image/J2PB_LOGO.png" alt="Logo" class="header-logo" id="mobile-header-logo" style="cursor: pointer;">
         <span class="header-title">Journey to President's Badge</span>
+        <button type="button" class="site-tour-trigger" data-site-tour>Tour</button>
       </div>
     </header>
 
@@ -104,17 +109,36 @@
         <span class="tab-logo-text">Journey to President's Badge</span>
       </div>
       <div class="tab-nav-scroll">
-        <button class="tab-btn active" data-tab="arrangement">Badge Arrangement</button>
-        <button class="tab-btn" data-tab="summary">Summary</button>
-        <button class="tab-btn" data-tab="journey">Journey to President's Award</button>
-        <button class="tab-btn" data-tab="requirements">Requirements</button>
-        <button class="tab-btn" data-tab="resources">Resources</button>
+        <button class="tab-btn active" data-tab="arrangement">My Badges</button>
+        <button class="tab-btn" data-tab="journey"><span class="journey-nav-label">Journey to President's Award</span></button>
+        <button class="tab-btn" data-tab="academy">Badge Study</button>
         <button class="tab-btn" data-tab="games">Mini Games</button>
       </div>
+      <button type="button" class="site-tour-trigger" data-site-tour>Site tour</button>
     </nav>
+
+    <section class="site-tour" id="site-tour" aria-labelledby="site-tour-title" hidden>
+      <div class="site-tour-copy">
+        <div class="site-tour-progress" hidden>
+          <progress id="site-tour-progress" aria-label="Tour progress"></progress>
+          <span id="site-tour-count" aria-hidden="true"></span>
+        </div>
+        <h2 id="site-tour-title" tabindex="-1"></h2>
+        <p id="site-tour-description"></p>
+      </div>
+      <div class="site-tour-actions">
+        <button type="button" class="site-tour-skip" id="site-tour-skip">Skip tour</button>
+        <button type="button" class="site-tour-back" id="site-tour-back" hidden>Back</button>
+        <button type="button" class="site-tour-next" id="site-tour-next">Start tour</button>
+      </div>
+    </section>
 
     <!-- ── COMPONENT 2: Badge Arrangement ── -->
     <div id="tab-arrangement" class="tab-panel active">
+      <nav class="badge-progress-nav" aria-label="My Badges">
+        <button type="button" data-progress-tab="arrangement" aria-current="page">Arrangement</button>
+        <button type="button" data-progress-tab="summary">Summary</button>
+      </nav>
 
       <!-- Arms toolbar: mobile seg control + ? info -->
       <div class="arm-toolbar"> Badge Arrangement
@@ -137,8 +161,7 @@
           <div class="arm-info-section">
             <div class="arm-info-hd">🫱 Right Arm — Proficiency Badges</div>
             <ul>
-              <li>Badges arranged alphabetically (Target Badge always first)</li>
-              <li>5 badges per row; top row starts at the top (not centred), subsequent rows are centred</li>
+              <li>Target is the first badge in the top row. Wear the remaining proficiency badges in alphabetical order from left to right, with no more than five badges in a row (Handbook, p. 110).</li>
               <li><span class="arm-info-red"></span> = Advanced badge (red cloth on uniform)</li>
               <li>Badges do <strong>not</strong> overlap the chevrons below</li>
               <li>Select B for Basic, A for Advanced (A auto-selects B)</li>
@@ -148,7 +171,7 @@
             <div class="arm-info-hd">🫲 Left Arm — Service & Special Awards</div>
             <ul>
               <li><strong>Top row:</strong> Founder's Award (centred alone)</li>
-              <li><strong>Row 2:</strong> President's Award · DofE · Gold Award</li>
+              <li><strong>Row 2:</strong> President’s Award, Duke of Edinburgh’s Award and Junior Gold Award, as seen when facing the armlet (Handbook, p. 111).</li>
               <li><strong>Row 3:</strong> Gold · Silver · Bronze Scholastic Awards</li>
               <li><strong>Row 4:</strong> Long Year · NCO Proficiency · Three Year Service</li>
               <li><strong>Row 5:</strong> Junior Section + One Year Service badges</li>
@@ -347,6 +370,10 @@
 
     <!-- ── COMPONENT 3: Badge Summary ── -->
     <div id="tab-summary" class="tab-panel">
+      <nav class="badge-progress-nav" aria-label="My Badges">
+        <button type="button" data-progress-tab="arrangement">Arrangement</button>
+        <button type="button" data-progress-tab="summary" aria-current="page">Summary</button>
+      </nav>
       <div class="stat-row" id="stat-row"></div>
       <div class="rank-progression" id="rank-progression"></div>
       <div id="summary-cats"></div>
@@ -360,28 +387,32 @@
           <button class="journey-info-btn" id="journey-info-btn" title="President's Award Syllabus">?</button>
         </div>
 
-        <div id="card-wrap">
-          <div id="card-frame"></div>
-          <div id="card-inner">
-            <svg id="art-svg" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg">
-              <rect width="260" height="340" fill="#0d052a" />
-              <image href="image/President/Presidents.png" x="20" y="60" width="220" height="220"
-                preserveAspectRatio="xMidYMid meet" />
-            </svg>
+        <div class="journey-overview">
+          <div id="card-wrap">
+            <div id="card-frame"></div>
+            <div id="card-inner">
+              <svg id="art-svg" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg">
+                <rect width="260" height="340" fill="#0d052a" />
+                <image href="image/President/Presidents.png" x="20" y="60" width="220" height="220"
+                  preserveAspectRatio="xMidYMid meet" />
+              </svg>
 
-            <svg id="shard-svg" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div id="shimmer"></div>
-            <div class="diagonal-strip"></div>
+              <svg id="shard-svg" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div id="shimmer"></div>
+              <div class="diagonal-strip"></div>
+            </div>
           </div>
-        </div>
-        <div class="journey-subtitle" id="journey-subtitle">0 of 13 criteria met</div>
+          <div class="journey-status">
+            <div class="journey-subtitle" id="journey-subtitle">0 of 13 criteria met</div>
 
 
-        <div class="journey-progress-wrap" style="margin-top: 24px;">
-          <div class="journey-progress-bar">
-            <div class="journey-progress-fill" id="journey-fill" style="width:0%"></div>
+            <div class="journey-progress-wrap">
+              <div class="journey-progress-bar">
+                <div class="journey-progress-fill" id="journey-fill" style="width:0%"></div>
+              </div>
+              <div class="journey-progress-pct" id="journey-pct">0%</div>
+            </div>
           </div>
-          <div class="journey-progress-pct" id="journey-pct">0%</div>
         </div>
       </div>
 
@@ -416,8 +447,53 @@
       <div class="criteria-grid" id="criteria-grid"></div>
     </div>
 
-    <!-- ── COMPONENT 5: Badge Requirements ── -->
-    <div id="tab-requirements" class="tab-panel">
+    <!-- ── COMPONENT 6: Badge Academy ── -->
+    <div id="tab-academy" class="tab-panel">
+      <div class="academy" id="badge-academy">
+        <header class="academy-header">
+          <div class="academy-brand">
+            <img src="academy/target/bb-emblem.png" width="37" height="37" alt="">
+            <span>Badge Study</span>
+          </div>
+          <nav class="academy-nav" aria-label="Badge Study">
+            <button type="button" data-academy-view="classroom" aria-controls="academy-classroom" aria-current="page">Courses</button>
+            <button type="button" data-academy-view="requirements" aria-controls="academy-requirements">Requirements</button>
+            <button type="button" data-academy-view="library" aria-controls="academy-resources">Resources</button>
+          </nav>
+        </header>
+
+        <section class="academy-view" id="academy-classroom" aria-labelledby="academy-classroom-title">
+          <div class="academy-view-header academy-classroom-header">
+            <div>
+              <h1 id="academy-classroom-title" tabindex="-1">Badge Courses</h1>
+              <p>Choose a badge to study, then take what you learn to Parade.</p>
+            </div>
+            <label class="academy-search">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" id="academy-search" aria-label="Search badges" placeholder="Search badges">
+            </label>
+          </div>
+          <div class="academy-filters" id="academy-filters" role="group" aria-label="Filter badges by category"></div>
+          <div class="academy-category-picker">
+            <label for="academy-category">Badge category</label>
+            <select id="academy-category"></select>
+          </div>
+          <p class="academy-count" id="academy-count" role="status"></p>
+          <div class="academy-class-grid" id="academy-class-grid"></div>
+        </section>
+
+        <section class="academy-view" id="academy-course" aria-labelledby="academy-course-title" hidden>
+          <div id="academy-course-content"></div>
+        </section>
+
+        <section class="academy-view" id="academy-requirements" aria-labelledby="academy-requirements-title" hidden>
+          <h1 id="academy-requirements-title" tabindex="-1">Badge Requirements</h1>
+      <details class="req-scheme">
+        <summary>Award rules from the Senior Member’s Handbook</summary>
+        <p>The requirements below follow the August 2024 pre-published edition. Page references in each award identify the relevant syllabus.</p>
+        <p>Pages 109–110. A Member normally takes one stage of each badge per year. A Captain may qualify the Member for Advanced based on proof of achievement from a qualifying external body. Obtain approval from the Captain or Officer in charge before starting an external award course. The Captain validates classes taken outside BB or before joining, and the achievement must be recorded in the Handbook.</p>
+        <p>Pages 114–115 list Water Adventure in Group B, while the syllabus on p. 183 prints Group D. Martial Arts has a Group D syllabus on p. 169, though it is absent from the summary list.</p>
+      </details>
       <div class="filter-bar">
         <div class="search-wrap">
           <span class="search-icon">⌕</span>
@@ -430,6 +506,8 @@
           <option value="Group B">Group B – Adventure</option>
           <option value="Group C">Group C – Community</option>
           <option value="Group D">Group D – Physical</option>
+          <option value="Service Awards">Service Awards</option>
+          <option value="Special Awards">Special Awards</option>
         </select>
         <select class="filter-sel" id="lv-filter">
           <option value="">All Levels</option>
@@ -439,26 +517,103 @@
       </div>
       <div class="badge-req-grid" id="badge-req-grid"></div>
       <div class="no-results" id="no-results">No badges match your search.</div>
-    </div>
+        </section>
 
-    <!-- ── COMPONENT 6: BB Resources ── -->
-    <div id="tab-resources" class="tab-panel">
-      <section class="res-section">
-        <div class="res-hd">Songs &amp; Vespers</div>
+        <section class="academy-view" id="academy-resources" aria-labelledby="academy-resources-title" hidden>
+          <h1 id="academy-resources-title" tabindex="-1">Study Resources</h1>
+          <nav class="academy-nav academy-resource-nav" aria-label="Study resources">
+            <button type="button" data-academy-view="library">Library</button>
+            <button type="button" data-academy-view="studio">Drill Studio</button>
+          </nav>
+        <section class="academy-resource-view drill-studio" id="academy-studio" aria-labelledby="academy-studio-title" hidden>
+          <div class="academy-view-header">
+            <div>
+              <h2 id="academy-studio-title" tabindex="-1">3D Drill Studio</h2>
+              <p>Find drill commands, practise the counts and read the parade procedures from the BB Drill Manual.</p>
+            </div>
+            <button class="academy-secondary" type="button" data-academy-view="course" data-course="drill">Open Drill course</button>
+          </div>
+          <div class="drill-layout">
+            <nav class="drill-library" aria-labelledby="drill-library-title">
+              <h2 id="drill-library-title">Drill Manual</h2>
+              <label class="drill-filter" for="drill-search">Find a command or topic</label>
+              <input id="drill-search" type="search" placeholder="e.g. Cepat Jalan" autocomplete="off">
+              <label class="drill-filter" for="drill-chapter">Chapter</label>
+              <select id="drill-chapter"></select>
+              <p class="drill-results" id="drill-results" role="status"></p>
+              <div id="drill-movements"></div>
+            </nav>
+            <article class="drill-player" aria-labelledby="drill-command">
+              <header class="drill-player-head">
+                <div>
+                  <h2 id="drill-command"></h2>
+                  <p id="drill-translation"></p>
+                </div>
+                <label class="drill-field">Camera
+                  <select id="drill-camera">
+                    <option value="angle">Three-quarter</option>
+                    <option value="front">Front</option>
+                    <option value="side">Left side</option>
+                    <option value="back">Rear</option>
+                    <option value="feet">Footwork</option>
+                    <option value="upper">Upper body</option>
+                  </select>
+                </label>
+                <label class="drill-field" hidden>Direction
+                  <select id="drill-formation-side">
+                    <option value="primary">Right</option>
+                    <option value="alternate">Left</option>
+                  </select>
+                </label>
+              </header>
+              <div class="drill-stage" id="drill-stage">
+                <div class="drill-stage-tags" aria-hidden="true"><span id="drill-direction">Three-quarter view</span><span id="drill-phase-tag"></span></div>
+                <p class="drill-fallback" id="drill-fallback" hidden>3D is unavailable on this device. Follow the movement counts below.</p>
+              </div>
+              <div class="drill-transport" id="drill-transport">
+                <label class="drill-timeline">
+                  <span class="academy-visually-hidden">Movement timeline</span>
+                  <input id="drill-timeline" type="range" min="0" max="1000" value="0" step="1">
+                </label>
+                <div class="drill-transport-row">
+                  <button id="drill-play" class="academy-primary" type="button">Play</button>
+                  <button id="drill-prev" class="academy-secondary" type="button">Previous step</button>
+                  <button id="drill-next" class="academy-secondary" type="button">Next step</button>
+                  <label class="drill-field">Speed
+                    <select id="drill-speed">
+                      <option value="0.25">0.25×</option>
+                      <option value="0.5">0.5×</option>
+                      <option value="0.75">0.75×</option>
+                      <option value="1" selected>1×</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="drill-instructions">
+                <p class="drill-source" id="drill-source"></p>
+                <div id="drill-words" hidden>
+                  <h3>Words of command</h3>
+                  <ul id="drill-commands"></ul>
+                </div>
+                <ol class="drill-steps" id="drill-steps" aria-label="Movement steps"></ol>
+                <div class="drill-caption" aria-live="polite" aria-atomic="true">
+                  <strong id="drill-cue-title"></strong>
+                  <p id="drill-cue"></p>
+                </div>
+                <ol class="drill-procedure" id="drill-procedure"></ol>
+                <ul class="drill-form-note" id="drill-form-note"></ul>
+              </div>
+            </article>
+          </div>
+          <p class="drill-references">Source: The Boys’ Brigade in Malaysia Drill Manual, third edition (2005). Page references use the printed numbers. The 3D player uses demonstration pacing. <a href="https://www.youtube.com/playlist?list=PL6Q6dRsHAdjfR6Jn0_yzc5xqiFatztaEJ" target="_blank" rel="noopener noreferrer">BB drill tutorial playlist</a></p>
+        </section>
 
-        <div class="song-grid" id="song-grid">
-          <!-- Dynamically populated from app.js -->
-        </div>
-      </section>
-      <section class="res-section">
-        <div class="res-hd">Bugle Calls</div>
-        <div class="bugle-grid" id="bugle-grid"></div>
-        <!-- href="https://www.bb2sj.org/resources/bugle-calls-basics/types-of-bugle-calls/" -->
-      </section>
-      <section class="res-section">
-        <div class="res-hd">Additional Resources</div>
-        <div class="dl-grid" id="dl-grid"></div>
-      </section>
+        <section class="academy-resource-view" id="academy-library" aria-labelledby="academy-library-title" hidden>
+          <h2 id="academy-library-title" tabindex="-1">Library</h2>
+          <div id="academy-library-content"></div>
+        </section>
+        </section>
+      </div>
     </div>
 
     <!-- ── COMPONENT 7: Mini Games ── -->
@@ -728,11 +883,10 @@
         <div class="footer-logo">
           <img src="image/J2PB_LOGO.png" alt="Logo" class="footer-logo-img" id="footer-logo" style="cursor: pointer;"
             title="View HD Logo">
-          <span class="footer-logo-text">Journey to President's Badge</span>
+          <span class="footer-logo-text">President's Badge</span>
         </div>
         <div class="footer-credit">
-          Journey to President's Badge &copy; 2024 &mdash; Created by <strong>Sergeant Ng Yuan Xin</strong>,
-          1st Kuala Lumpur Company, as a project for the Founder's Badge Qualification.
+          President's Badge &copy; 2024 &mdash; Created by <strong>Sergeant Ng Yuan Xin</strong>, 1st Kuala Lumpur Company.
         </div>
         <div class="footer-actions">
           <a class="footer-btn" href="mailto:[joshuang.ng2004@gmail.com]" title="Send Email"><i
@@ -778,16 +932,6 @@
       </div>
     </div>
   </div>
-  <!-- SONG MODAL -->
-  <div id="song-modal" class="req-modal">
-    <div class="req-modal-box">
-      <button class="req-modal-close" id="song-modal-close">✖</button>
-      <div class="req-modal-content" id="song-modal-content">
-        <!-- Replaced via JS -->
-      </div>
-    </div>
-  </div>
-
   <div id="support-popup" class="support-popup">
     <div class="popup-content">
       <span class="popup-close" id="supportClose">&times;</span>
@@ -842,23 +986,15 @@
   <nav class="bottom-nav">
     <button class="bottom-nav-item active" data-tab="arrangement">
       <i class="fa-solid fa-shirt"></i>
-      <span>Arrangement</span>
+      <span>My Badges</span>
     </button>
-    <button class="bottom-nav-item" data-tab="summary">
-      <i class="fa-solid fa-chart-simple"></i>
-      <span>Summary</span>
-    </button>
-    <button class="bottom-nav-item" data-tab="journey">
+    <button class="bottom-nav-item" data-tab="journey" aria-label="Journey to President's Award">
       <i class="fa-solid fa-award"></i>
-      <span>Journey</span>
+      <span class="journey-nav-label">Journey</span>
     </button>
-    <button class="bottom-nav-item" data-tab="requirements">
-      <i class="fa-solid fa-list-check"></i>
-      <span>Reqs</span>
-    </button>
-    <button class="bottom-nav-item" data-tab="resources">
-      <i class="fa-solid fa-book-open"></i>
-      <span>Resources</span>
+    <button class="bottom-nav-item" data-tab="academy">
+      <i class="fa-solid fa-graduation-cap"></i>
+      <span>Study</span>
     </button>
     <button class="bottom-nav-item" data-tab="games">
       <i class="fa-solid fa-gamepad"></i>
@@ -867,10 +1003,24 @@
   </nav>
 
   <script src="lib/three.min.js"></script>
-  <script src="app.js?v=anchored-rank"></script>
-  <script src="lib/uniform-trousers.js?v=textured-human"></script>
+  <script src="handbook-proficiency-a.js"></script>
+  <script src="handbook-proficiency-b.js"></script>
+  <script src="handbook-proficiency-c.js"></script>
+  <script src="handbook-other-awards.js"></script>
+  <script src="app.js?v=study-nav"></script>
   <script src="lib/human-head.js?v=textured-human"></script>
-  <script src="uniform3d.js?v=armlet-layout"></script>
+  <script src="lib/drill-guide-basic.js"></script>
+  <script src="lib/drill-guide-advanced.js"></script>
+  <script src="lib/drill-motion.js"></script>
+  <script src="lib/drill-studio.js?v=drill-guide"></script>
+  <script src="academy-material-courses.js?v=handbook"></script>
+  <script src="academy-general-courses.js?v=classroom"></script>
+  <script src="academy-library.js?v=lesson-audio"></script>
+  <script src="academy-courses.js?v=lesson-audio"></script>
+  <script src="badge-academy.js?v=lesson-audio"></script>
+  <script src="lib/uniform-trousers.js?v=textured-human"></script>
+  <script src="uniform3d.js?v=handbook"></script>
+  <script src="site-tour.js?v=gold-journey"></script>
 </body>
 
 </html>

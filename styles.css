@@ -49,18 +49,23 @@
 /* ── 01. CSS VARIABLES & RESET ── */
 :root {
   --navy-box: #2B2A2F;
-  --navy: #202A44;
-  --navy-mid: #1A3460;
-  --navy-light: #243D6B;
-  --gold: #C8A84B;
-  --gold-lt: #E0C97A;
-  --gold-pale: rgba(200, 168, 75, 0.14);
-  --cream: #F8F4EC;
-  --cream-dk: #EDE6D6;
+  --navy: #152B57;
+  --navy-mid: #294681;
+  --navy-light: #365795;
+  --gold: #F2C85B;
+  --gold-lt: #FCE3A4;
+  --gold-pale: rgba(242, 200, 91, 0.16);
+  --cream: #F6F8FD;
+  --cream-dk: #E7EDF8;
   --red-adv: #FF0000;
   --green: #1E7B45;
-  --on-navy: #F0EBE0;
-  --muted: rgba(240, 235, 224, 0.52);
+  --on-navy: #F6F8FF;
+  --muted: #C4D0E8;
+  --brigade-red: #AD2941;
+  --brigade-link: #245297;
+  --brigade-soft-blue: #E9EFFB;
+  --brigade-line: #D1DCEE;
+  --brigade-gold-wash: #FFF4CF;
   --sidebar-w: 300px;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -235,7 +240,7 @@ a {
   /* slight red tint */
   border: 1.5px solid rgba(231, 76, 60, 0.3);
   border-radius: var(--radius-sm);
-  color: #c0392b;
+  color: #ffb6bf;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -247,7 +252,7 @@ a {
 .reset-btn:hover {
   background: rgba(231, 76, 60, 0.15);
   border-color: #e74c3c;
-  color: #e74c3c;
+  color: #ffdee3;
   box-shadow: 0 2px 8px rgba(231, 76, 60, 0.2);
 }
 
@@ -600,17 +605,6 @@ a {
   background: rgba(200, 168, 75, 0.06);
 }
 
-.tab-btn[data-tab="journey"] {
-  color: #D4AF37;
-  /* Premium Gold */
-}
-
-.tab-btn[data-tab="journey"].active {
-  color: var(--navy);
-  border-bottom-color: #fbbe12;
-  background: linear-gradient(180deg, rgba(251, 190, 18, 0.05), rgba(251, 190, 18, 0.12));
-}
-
 .mobile-menu-btn {
   display: none;
   background: transparent;
@@ -688,13 +682,13 @@ body[data-active-tab="journey"] .site-footer {
 }
 
 body[data-active-tab="requirements"] #sidebar,
-body[data-active-tab="resources"] #sidebar,
+body[data-active-tab="academy"] #sidebar,
 body[data-active-tab="games"] #sidebar,
 body[data-active-tab="requirements"] #sidebar-open,
-body[data-active-tab="resources"] #sidebar-open,
+body[data-active-tab="academy"] #sidebar-open,
 body[data-active-tab="games"] #sidebar-open,
 body[data-active-tab="requirements"] #fab,
-body[data-active-tab="resources"] #fab,
+body[data-active-tab="academy"] #fab,
 body[data-active-tab="games"] #fab {
   display: none !important;
 }
@@ -1146,6 +1140,26 @@ body[data-active-tab="games"] #fab {
   /* First row starts at top/left, not centered */
   margin-bottom: 20px;
   /* More space after first row */
+}
+
+.req-scheme {
+  max-width: 72ch;
+  margin-bottom: 16px;
+}
+
+.req-scheme summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.req-scheme p + p {
+  margin-top: 8px;
+}
+
+.req-modal-source {
+  margin: 0 0 12px;
+  color: #495970;
+  font-size: 0.85rem;
 }
 
 /* Left arm rows */
@@ -2191,7 +2205,7 @@ body[data-active-tab="games"] #fab {
 
 .criteria-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   max-width: 900px;
   margin: 0 auto 20px;
@@ -4374,8 +4388,8 @@ body[data-active-tab="games"] #fab {
 
 /* ── TAB NAV REDESIGN ── */
 .tab-nav {
-  background: var(--navy);
-  border-bottom: none;
+  background: #fff;
+  border-bottom: 1px solid var(--brigade-line);
   padding: 0;
   display: flex;
   align-items: center;
@@ -4391,7 +4405,7 @@ body[data-active-tab="games"] #fab {
   align-items: center;
   gap: 12px;
   padding: 10px 24px;
-  border-right: 1px solid rgba(200, 168, 75, 0.25);
+  border-right: 1px solid var(--brigade-line);
   flex-shrink: 0;
 }
 
@@ -4409,7 +4423,7 @@ body[data-active-tab="games"] #fab {
 .tab-logo-text {
   font-size: 13px;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--navy);
   letter-spacing: 1.5px;
   white-space: nowrap;
   text-transform: uppercase;
@@ -4435,7 +4449,7 @@ body[data-active-tab="games"] #fab {
   border-bottom: 3px solid transparent;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(240, 235, 224, 0.55);
+  color: var(--navy-mid);
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
@@ -4444,59 +4458,20 @@ body[data-active-tab="games"] #fab {
 }
 
 .tab-btn:hover {
-  color: var(--gold-lt);
+  color: var(--navy);
+  background: var(--brigade-soft-blue);
 }
 
 .tab-btn.active {
-  color: var(--gold);
-  border-bottom-color: var(--gold);
+  color: var(--navy);
+  background: var(--brigade-soft-blue);
+  border-bottom-color: var(--brigade-red);
 }
 
-/* Featured Journey Tab */
-.tab-btn[data-tab="journey"] {
-  font-weight: 700;
-
-  /* Rich golden gradient (No white) */
-  background: linear-gradient(to right,
-      #FF8C00 20%,
-      /* Deep Orange/Amber */
-      #FFD700 40%,
-      /* Pure Gold */
-      #FFB300 60%,
-      /* Warm Goldenrod */
-      #FF8C00 80%
-      /* Deep Orange/Amber */
-    );
-  background-size: 200% auto;
-
-  /* Make the text transparent so the background shows through */
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-
-  /* Move the gradient left to right */
-  animation: goldTextFlow 3s linear infinite;
-
-  /* Use drop-shadow instead of text-shadow for clipped backgrounds */
-  filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.4));
+.tab-btn[data-tab="journey"].active,
+.tab-btn[data-tab="journey"]:hover {
+  border-bottom-color: #9c701c;
 }
-
-/* Animation for the moving text color */
-@keyframes goldTextFlow {
-  0% {
-    background-position: 0% center;
-  }
-
-  100% {
-    background-position: -200% center;
-  }
-}
-
-/* Active State */
-.tab-btn[data-tab="journey"].active {
-  background: rgba(255, 202, 43, 0.995);
-}
-
 
 /* ── MOBILE: FAB + BOTTOM SHEET ── */
 #fab {
@@ -4709,10 +4684,6 @@ body[data-active-tab="games"] #fab {
 
 /* ── 13. RESPONSIVE ── */
 @media (max-width: 900px) {
-  .criteria-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .stat-row {
     grid-template-columns: 1fr 1fr 1fr;
   }
@@ -4733,7 +4704,7 @@ body[data-active-tab="games"] #fab {
     /* Move above bottom-nav (75px) + margin */
     left: 50%;
     transform: translateX(-50%) !important;
-    width: 320px;
+    width: min(320px, calc(100vw - 32px));
     height: 50px;
     border-radius: 25px;
     font-size: 14px;
@@ -4865,6 +4836,10 @@ body[data-active-tab="games"] #fab {
     width: 100% !important;
   }
 
+  .arms-outer #arm-right-content .right-arm-row.first-row {
+    justify-content: flex-start !important;
+  }
+
   /* Target the left arm rows */
   .arms-outer .left-arm-row {
     flex-wrap: nowrap !important;
@@ -4963,10 +4938,6 @@ body[data-active-tab="games"] #fab {
     height: auto !important;
   }
 
-  .criteria-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .stat-row {
     grid-template-columns: 1fr 1fr 1fr;
   }
@@ -5004,10 +4975,6 @@ body[data-active-tab="games"] #fab {
 @media (max-width: 480px) {
   .stat-row {
     grid-template-columns: 1fr;
-  }
-
-  .criteria-grid {
-    grid-template-columns: 1fr 1fr;
   }
 
   .badge-img-wrap {
@@ -5674,7 +5641,7 @@ body[data-active-tab="games"] #fab {
   background: transparent;
   border: none;
   padding: 8px 0;
-  color: #94a3b8;
+  color: #526687;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -5711,86 +5678,43 @@ body[data-active-tab="games"] #fab {
   box-shadow: 0 4px 12px rgba(12, 29, 56, 0.2);
 }
 
-/* ── SPECIAL JOURNEY TAB ── */
-.bottom-nav-item[data-tab="journey"] {
-  color: #D4AF37;
-  /* Premium Gold */
-}
-
-.bottom-nav-item[data-tab="journey"] i {
-  color: #D4AF37;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-}
-
-/* Shining Shimmer Effect */
-.bottom-nav-item[data-tab="journey"] i::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -150%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.6),
-      transparent);
-  animation: navShine 3s infinite;
-}
-
-@keyframes navShine {
-  0% {
-    left: -150%;
-  }
-
-  30% {
-    left: 150%;
-  }
-
-  100% {
-    left: 150%;
-  }
-}
-
-.bottom-nav-item[data-tab="journey"].active {
-  color: var(--navy);
-}
-
-.bottom-nav-item[data-tab="journey"].active i {
-  background: linear-gradient(135deg, #fbbe12, #ffcc33, #d4af37) !important;
-  color: var(--navy) !important;
-  box-shadow: 0 0 15px rgba(251, 190, 18, 0.8) !important;
-  border-color: #fbbe12 !important;
-  animation: navAuraPulse 2s infinite ease-in-out !important;
-}
-
-@keyframes navAuraPulse {
-  0% {
-    transform: scale(1.1);
-    box-shadow: 0 0 8px rgba(251, 190, 18, 0.6);
-  }
-
-  50% {
-    transform: scale(1.15);
-    box-shadow: 0 0 20px rgba(251, 190, 18, 0.9);
-  }
-
-  100% {
-    transform: scale(1.1);
-    box-shadow: 0 0 8px rgba(251, 190, 18, 0.6);
-  }
-}
-
 .bottom-nav-item[data-tab="journey"] span {
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  color: #D4AF37;
+  max-width: 13ch;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.bottom-nav-item[data-tab="journey"].active span {
-  color: var(--navy);
+:is(.tab-btn, .bottom-nav-item)[data-tab="journey"] .journey-nav-label {
+  color: #8d5b09;
 }
+
+@supports (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.tab-btn, .bottom-nav-item)[data-tab="journey"] .journey-nav-label {
+      color: transparent;
+      background-image: linear-gradient(105deg, #734b08 35%, #98651a 50%, #734b08 65%);
+      background-size: 220% 100%;
+      background-clip: text;
+      animation: journey-label-shimmer 3s linear infinite;
+    }
+  }
+}
+
+@keyframes journey-label-shimmer {
+  from { background-position: 100% 50%; }
+  to { background-position: 0 50%; }
+}
+
+.bottom-nav-item[data-tab="journey"] i,
+.bottom-nav-item[data-tab="journey"].active i {
+  width: 42px;
+  height: 28px;
+  border: 1px solid #f0dda0;
+  background: transparent;
+  color: #b18414;
+  box-shadow: none;
+}
+
 
 @media (max-width: 1250px) {
 
@@ -6910,5 +6834,231 @@ body[data-active-tab="games"] #fab {
   .u3d-control-btn {
     min-width: 26px;
     padding-inline: 4px;
+  }
+}
+
+.badge-progress-nav {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.badge-progress-nav button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #35506e;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.badge-progress-nav button[aria-current] {
+  border-color: #cbd9ed;
+  background: #e6eefb;
+  color: #18395e;
+}
+
+.journey-status .journey-progress-wrap {
+  margin-top: 24px;
+}
+
+@media (max-width: 1024px) {
+  #tab-journey {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+
+  .journey-hero {
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .journey-title-row {
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .journey-title {
+    font-size: clamp(16px, 3.7vw, 22px);
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+  }
+
+  .journey-info-btn {
+    flex: 0 0 44px;
+    min-height: 44px;
+  }
+
+  .journey-overview {
+    display: grid;
+    grid-template-columns: auto minmax(0, 280px);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 4vw, 30px);
+  }
+
+  #card-wrap {
+    width: clamp(78px, 23vw, 112px);
+    height: auto;
+    aspect-ratio: 260 / 340;
+    margin: 4px;
+  }
+
+  .journey-subtitle {
+    margin-bottom: 0;
+    color: #d3dded;
+    text-align: left;
+  }
+
+  .journey-status .journey-progress-wrap {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .journey-progress-bar {
+    margin-bottom: 0;
+    background: rgb(255 255 255 / 24%);
+  }
+
+  .journey-progress-pct {
+    width: auto;
+    color: #ffe294;
+  }
+
+  .criteria-grid {
+    gap: clamp(5px, 1.5vw, 12px);
+  }
+
+  .crit-card {
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(5px, 1.3vw, 12px);
+    gap: 5px;
+  }
+
+  .crit-badge-img {
+    width: clamp(26px, 8vw, 46px);
+    height: clamp(26px, 8vw, 46px);
+  }
+
+  .crit-name {
+    flex: 1;
+    max-width: 100%;
+    font-size: clamp(10px, 2.4vw, 12px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    letter-spacing: normal;
+  }
+
+  .crit-fraction {
+    display: block;
+    font-size: 10px;
+    line-height: 1.2;
+    color: #48556b;
+  }
+
+  .crit-locked .crit-name,
+  .crit-locked .crit-fraction {
+    color: #c4cbd7;
+  }
+}
+
+@media (max-width: 600px) {
+  .journey-hero {
+    margin-inline: auto;
+  }
+
+  .journey-title-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    text-align: center;
+  }
+
+  .journey-title {
+    grid-column: 2;
+  }
+
+  .journey-overview {
+    grid-template-columns: auto minmax(0, 180px);
+  }
+
+  .journey-status .journey-subtitle {
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .journey-overview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .journey-status {
+    width: min(100%, 220px);
+  }
+
+  .journey-subtitle {
+    text-align: center;
+  }
+
+  .criteria-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .journey-info-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .badge-req-grid,
+  .game-sel-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .bdg-req-card {
+    min-width: 0;
+    padding: 10px 5px;
+    gap: 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .game-option {
+    min-width: 0;
+    padding: 10px 5px 7px;
+    gap: 6px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .game-icon-img {
+    width: min(100%, 56px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .game-option-name {
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .game-option-desc {
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .game-option-play {
+    max-width: 100%;
+    padding-inline: 3px;
   }
 }

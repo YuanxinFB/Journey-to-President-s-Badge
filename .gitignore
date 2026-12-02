@@ -1,3 +1,5 @@
 "requirement.txt"  
-"*.pdf"  
+*.pdf
 ".vscode/"  
+!academy/library-media/documents/drill-manual.pdf
+!academy/library-media/documents/senior-members-handbook.pdf

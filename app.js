@@ -8,7 +8,6 @@
    05. Component 3 — Badge Summary Renderer
    06. Component 4 — Journey to President Renderer
    07. Component 5 — Badge Requirements Renderer
-   08. Component 6 — BB Resources Builder
    09. Component 7 — Sliding Puzzle
    10. Component 7 — Memory Match
    11. Shared: Master Render + Tab Nav + Mobile Sheet
@@ -128,793 +127,60 @@ const LEFT_AWARD_STYLE = {
   dofe_gold: { size: 1, artScale: 384 / 377 }
 };
 
-/* Badge requirements for Component 5 */
+const PROFICIENCY_BADGES_PER_ROW = 5;
+
+function compareProficiencyBadges(first, second) {
+  return Number(second.id === 'target') - Number(first.id === 'target') ||
+    first.name.localeCompare(second.name, 'en');
+}
+
+const handbookProficiency = {
+  ...HANDBOOK_PROFICIENCY_A,
+  ...HANDBOOK_PROFICIENCY_B,
+  ...HANDBOOK_PROFICIENCY_C,
+};
+const bandAwards = new Set(['bandsman', 'buglers', 'drummers', 'pipers']);
+
 const BADGE_REQS = [
-  {
-    "id": "target",
-    "name": "TARGET AWARD",
-    "cat": "Compulsory",
-    "grp": "comp",
-    "adv": false,
-    "basic": [
-      "Regular in Company for at least 3 months or 25% of total attendance in a year/session",
-      "Complete a course of instruction & pass a written test covering:",
-      "  - BB Knowledge: Object, Motto, Logo, History, Company Organisation & Ranks, Uniform care, Awards Scheme intro, BB Asia overview, BB songs, Bugle calls",
-      "  - Citizenship: National Flag, National Coat of Arms, National Anthem, Knowledge of Neighbourhood",
-      "  - Christian Education/Character Education: Books of the Bible, Lord’s Prayer, BB Prayer & Table Grace, BB Hymns OR 10 character lessons + Anchor Song for non-Christian premises",
-      "  - Drill: Recruits Drill, Paying Compliments",
-      "May undertake Recruits/Boot Camp (2D/1N) as part of journey",
-      "No other award may be worn before Target Award is fully completed"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "christian_ed",
-    "name": "CHRISTIAN EDUCATION",
-    "cat": "Compulsory",
-    "grp": "comp",
-    "adv": true,
-    "basic": [
-      "Attend at least 6 Bible study or devotion sessions during the programme year",
-      "Submit a written personal reflection (min. 300 words) on a biblical theme",
-      "Participate actively in at least 2 group devotion sessions",
-      "Pass a basic scripture knowledge assessment set by the officer-in-charge"
-    ],
-    "advanced": [
-      "Lead at least 2 devotion sessions for your company or platoon",
-      "Complete an approved advanced Christian education workbook or curriculum",
-      "Organise a faith-based community service activity and submit an evaluation",
-      "Present a personal testimony at a company or battalion event"
-    ]
-  },
-  {
-    "id": "drill",
-    "name": "DRILL",
-    "cat": "Compulsory",
-    "grp": "comp",
-    "adv": true,
-    "basic": [
-      "Pass practical exam (BBM Drill Manual):",
-      "  - Personal Drill: Basic Drill movements (static drill, marching, movement on march)",
-      "  - Uniform: Maintain high standard for 3 months",
-      "  - Squad Drill: Perform well as squad member",
-      "  - Commanding: Give commands for all drill movements to squad of not less than 12 members",
-      "Pass written exam: Definitions, Drill Theory, Words of command, Paying Compliments, Elementary Squad Drill"
-    ],
-    "advanced": [
-      "Pass written & practical test on:",
-      "  - Drill Movement for Colour Party and Guard of Honour",
-      "  - Practical ability in teaching, instructing & commanding recruits on Basic Drill movements and Company members on Squad Drill"
-    ]
-  },
-  {
-    "id": "recruitment",
-    "name": "RECRUITMENT",
-    "cat": "Compulsory",
-    "grp": "comp",
-    "adv": true,
-    "basic": [
-      "Option 1: Recruit a new Member (never in any BB Company before) who is regular in attendance for 1 academic year",
-      "Option 2: Play active role in Recruitment Committee, hold at least one important position, give a talk during recruiting sessions, assist in setting up an exhibition"
-    ],
-    "advanced": [
-      "Option 1: Recruit another new recruit (never in any BB Company before) who is regular in attendance for 1 academic year",
-      "Option 2: Be involved in Recruitment Committee for further 1 year in very important position, conduct talks & prepare recruiting sessions, organize recruiting programs for at least 3 months for new recruits including instructing in Target Award class"
-    ]
-  },
-  {
-    "id": "arts",
-    "name": "ARTS",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Choose individual or group badge class",
-      "Obtain Award Officer approval",
-      "Submit work at regular intervals & keep logbook of time spent & work done",
-      "Present end results for assessment",
-      "Activities can include: Architectural Appreciation, Painting, Sculpture, Drama, Drawing & Design, Orchestral/Chamber music, Lino Printing, Musical activity (non-band), Print Making, Company Magazine production, Singing, Theatre Appreciation, Writing, Engraving"
-    ],
-    "advanced": [
-      "Same structure as Basic but activity must differ from Basic level"
-    ]
-  },
-  {
-    "id": "crafts",
-    "name": "CRAFT",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Choose individual or group badge class",
-      "Obtain Award Officer approval",
-      "Submit work at regular intervals & keep logbook",
-      "Present end results for assessment",
-      "Activities: Leatherwork, Macrame, Origami, Pottery, Puppetry, Household maintenance, Rug making, Sewing, Wood Carving, Basketry, Metal Work, Cooking, Carpentry & Woodwork, Model Making, Marquetry, Cane work, Canoe Construction"
-    ],
-    "advanced": [
-      "Same structure as Basic but activity must differ from Basic level"
-    ]
-  },
-  {
-    "id": "hobbies",
-    "name": "HOBBIES",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Choose individual or group badge class",
-      "Obtain Award Officer approval",
-      "Submit work at regular intervals & keep logbook",
-      "Present end results for assessment",
-      "Activities: Archaeology, Astronomy, Coin & Stamp Collection, Cycle Maintenance, Video Production, Fishing, Gemstones, Meteorology, Motor Mechanics, Radio Construction & Electronics, Railway Knowledge, Reading, Photography/Videography"
-    ],
-    "advanced": [
-      "Same structure as Basic but activity must differ from Basic level"
-    ]
-  },
-  {
-    "id": "athletics",
-    "name": "ATHLETICS",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Choose 2 events from each group",
-      "Meet minimum standards (synthetic surfaces) for your respective gender",
-      "Events include: 100m, 200m, 400m, 800m, 1500m, Hurdles, High Jump, Long Jump, Triple Jump, Javelin, Discus, Shot Put",
-      "Several attempts allowed before best time/distance taken"
-    ],
-    "advanced": [
-      "Meet higher minimum standards (synthetic surfaces) for your respective gender in the events chosen"
-    ]
-  },
-  {
-    "id": "bandsman",
-    "name": "BAND PROFICIENCY",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Active member of BB band for at least 1 year playing tested instrument",
-      "Theory: Pass written exam at Grade 1 ABRSM level (exemption if passed Grade 1 ABRSM theory)",
-      "Practical: Performed at least 3 times to public/non-BB audience, knowledge of instrument care & maintenance, sight-read simple piece",
-      "Perform specific requirements based on instrument (Bandsman/Buglers/Drummers/Pipers)"
-    ],
-    "advanced": [
-      "Active member for further 1 year",
-      "Theory: Grade 2 ABRSM level (exemption if passed Grade 2)",
-      "Practical: Play 2 pieces (one quick, one slow), performed another 3 times in public, sight-read more difficult piece",
-      "Perform specific advanced requirements based on instrument"
-    ]
-  },
-  {
-    "id": "camping",
-    "name": "CAMPING",
-    "cat": "Group B",
-    "grp": "grpb",
-    "adv": true,
-    "basic": [
-      "Attend camping course (12 lessons) + spend 4 consecutive days under canvas",
-      "Pass tests on: types of tents & uses, ancillary equipment, personal health & hygiene, campsite selection & layout, country code",
-      "Prepare at least one meal in group of 3 or less, proper fire starting & kitchen hygiene",
-      "With 3 non-Camping-Award members: pitch, strike & pack tent correctly",
-      "Build a camping gadget & tie basic knots (reef, figure-of-eight, clove hitch, round turn & two half hitches, double sheet bend, timber hitch, buntline hitch, bowline, double black wall hitch, marine spike hitch)"
-    ],
-    "advanced": [
-      "Attend further 12 lessons + 4 consecutive days under canvas",
-      "Pass tests on: care/maintenance/storage of equipment, sanitation/hygiene/safety arrangements (latrines, rubbish disposal, food storage, water supply, fire precautions)",
-      "Prepare a full day’s meal in group of 3 or less",
-      "With 3 non-Camping-Award members: set up full campsite (tent, kitchen, toilet, campfire, fencing) within time limit",
-      "Additional knots (timber hitch & half turn, rolling hitch, fisherman’s bend, running bowline, French bowline, slip knot, middleman & butterfly knot, lashings) + all Basic knots"
-    ]
-  },
-  {
-    "id": "citizenship",
-    "name": "CITIZENSHIP",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Attend course of at least 3 months on one of: National Government, Judicial systems, Anti-drug abuse, or Crime prevention"
-    ],
-    "advanced": [
-      "Individually or in group: detailed further study on above topics covering:",
-      "  - Respective agencies involved",
-      "  - Contacts & people running agencies",
-      "  - NGOs assisting these agencies",
-      "  - Visits to agencies",
-      "  - How to get involved in supporting government’s efforts"
-    ]
-  },
-  {
-    "id": "communication",
-    "name": "COMMUNICATION",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Theory: Complete at least 3 lessons from Communication Topic List (History of communication compulsory)",
-      "Practical Part 1 (Personal): Conduct 15-min 1-to-1 interview with parent/guardian/teacher/officer/church youth advisor, present summary",
-      "Practical Part 2 (Public - choose one): Give presentation/speech to squad/group, OR participate in group discussion/debate, OR manage Company’s social media platform for not less than 1 month"
-    ],
-    "advanced": [
-      "Theory: Complete at least 3 lessons from Topic List",
-      "Practical Part 1 (Personal): 15-min interview with Company Chaplain/Company Captain/Church Leader/School principal, present summary",
-      "Practical Part 2 (Public - choose one): Give speech to audience of 20+ from other BB Company, OR lead group discussion/debate, OR teach basic Malaysia sign language, OR manage Company’s social media platform for not less than 3 months"
-    ]
-  },
-  {
-    "id": "community_service",
-    "name": "COMMUNITY SERVICE",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Demonstrate knowledge of community service organisations",
-      "Volunteer at a service organisation for at least 15 hours",
-      "Prepare detailed report (written or visual aids) on project & evaluation"
-    ],
-    "advanced": [
-      "Attend course covering problems of: Children, Youth, Adults, Elderly, Handicapped, Drug Addicts, Immigrants, Refugees",
-      "Conduct detailed study of service organisations in Malaysia (beyond Basic level), make visits",
-      "Plan & carry out service project of at least 25 hours with any organisation"
-    ]
-  },
-  {
-    "id": "computer_knowledge",
-    "name": "COMPUTER KNOWLEDGE",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Part 1: Presentation on Personal Computing (background/trends/development, hardware, software, producers, or related topic)",
-      "Part 2: One project using at least two software categories: Word processing, Spreadsheet, Presentation graphics, Photo editing/Digital drawing, Webpage builder, Setting up social media platforms"
-    ],
-    "advanced": [
-      "Part 1: Presentation on Cloud Computing (background/trends/development, hardware, software, providers, or related topic)",
-      "Part 2: One project benefiting BB Company using at least one: Video editing, Web application development, Game application/resource development, Mobile app development, Internet-of-Things, Generative AI"
-    ]
-  },
-  {
-    "id": "environmental_conservation",
-    "name": "ENVIRONMENTAL CONSERVATION",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Know the minimum impact code.",
-      "Suggest ways of re-using the following items:",
-      "  - glass jars",
-      "  - plastics ice-cream containers",
-      "  - books, Christmas cards, greeting cards",
-      "  - postage stamps",
-      "  - toys",
-      "  - old clothes",
-      "Investigate and report on local opportunities for recycling three of the following items:",
-      "  - newspaper",
-      "  - glass",
-      "  - scrap metal",
-      "Prepare a scrapbook of twenty newspaper and magazine articles about conservation and write a thoughtful comment about each article."
-    ],
-    "advanced": [
-      "Collect plastic, metal and glass rubbish from beach, lakeshores or stream and explain how three of these items could harm wildlife.",
-      "Present a 5-minutes talk to a small group of people.",
-      "Describe six things Malaysian motorists can do to conserve fossil fuels.",
-      "Prepare an eye-catching and informative feature page (pages) for a teenage newspaper or magazine about rare and endangered plants and animals in Malaysia.",
-      "Interview a member of a non-government conservation group about the group's activities. Take part in one of their project to improve a local place e.g.",
-      "  - remove rubbish and weeds.",
-      "  - plant trees and shrubs.",
-      "  - plant and maintain a flower garden."
-    ]
-  },
-  {
-    "id": "expedition",
-    "name": "EXPEDITION",
-    "cat": "Group B",
-    "grp": "grpb",
-    "adv": true,
-    "basic": [
-      "Theory syllabus: Packing rucksack, simple cooking under camp conditions, basic map & compass reading, camp craft, country code",
-      "Practical (on foot): Undertake walk of at least 16km in open country following pre-selected route",
-      "Prepare log of journey (adult leader must accompany)",
-      "Spend one night under canvas (lightweight equipment) including cooking evening meal & breakfast"
-    ],
-    "advanced": [
-      "Undertake expedition of at least 24km over 2 days including 1 night in tents/bivouacs",
-      "At least 2 hot meals (no food bought en route)",
-      "Carry all equipment",
-      "Scaling mountains limits apply (e.g., Gunung Tahan, Himalayan Range = Advanced)"
-    ]
-  },
-  {
-    "id": "financial_stewardship",
-    "name": "FINANCIAL STEWARDSHIP",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Theory (written or verbal exam): Biblical foundations as steward of God’s money, Tithing, God’s Ownership, Budgeting, Saving, Spend with purpose, Giving joyfully, Personal budgeting, Expenses tracking, Personal accounting",
-      "Practical (3 consecutive months): Submit monthly budget (spending, saving, tithing), submit monthly expenses report, submit reflection report (written or verbal)"
-    ],
-    "advanced": [
-      "Theory (written/verbal exam): Biblical teaching on debts & investments, Financial risk management, Project financial management, accountability & integrity, Project budgeting, Project accounting",
-      "Practical: Present on types of debts (pros & cons), present on types of investment & risks, assist in managing project/event/Company’s finance for at least half a year (supervised by Officer)"
-    ]
-  },
-  {
-    "id": "fire_and_rescue",
-    "name": "FIRE AND RESCUE",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Theory: Basic knowledge of Fire Science, methods of extinguishing fire, common causes of fire, classification of fire, escape from fire & smoke",
-      "Practical: Basic rescue methods (Fireman’s lift, emergency methods of removing casualties), visit to Fire Station or Civil Defence Department"
-    ],
-    "advanced": [
-      "Theory: Fire Service/Civil Defence Organisation, Fire fighting & rescue equipment (types, maintenance, operations), Fire service appliances, Water supply",
-      "Practical: Operate fire hydrant (connecting hose, turning on system, cleaning/storing), escape from burning building (ascending & descending), visit fire station or civil defence centre"
-    ]
-  },
-  {
-    "id": "first_aid",
-    "name": "FIRST AID",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Principles & practice of First Aid",
-      "Dressings & application",
-      "Burns & scalds",
-      "Shock (definition, causes, signs, treatment)",
-      "Resuscitation (CPR)",
-      "Fractures (definition, types, signs, dangers, treatment included wooden splints, splint-less, improvised)"
-    ],
-    "advanced": [
-      "Wounds, Unconsciousness",
-      "Roller bandaging (skull, eye, palm, elbow, knee, chest, abdomen, foot)",
-      "Types of burns & treatment",
-      "Miscellaneous conditions (gastritis, rashes, bruises, cough, dislocation, epilepsy, sprain, cramps, stings & bites)",
-      "Transportation of casualty",
-      "Note: Members with PBSM or St. John’s certificate at equivalent level may be awarded"
-    ]
-  },
-  {
-    "id": "gymnastics",
-    "name": "GYMNASTICS",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Attend course & training (qualified instructor, 3 months)",
-      "Complete any 2 categories from: Agility, Vaulting, Trampoline, Parallel bars, Backward roll, Cat spring, Horizontal stride vault, Forward roll matched, Back drop half twist, Half turntable, Knee drop front somersault, Strength & stamina"
-    ],
-    "advanced": [
-      "Attained Basic in previous session OR further training",
-      "Complete further 4 categories not completed in Basic",
-      "Warning: Qualified instructor & suitable gear required — failure could cause severe injuries"
-    ]
-  },
-  {
-    "id": "international_relations",
-    "name": "INTERNATIONAL RELATIONS",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Theory (12 classes/hours): BB Asia (history, set-up, activities), study BB in 3 overseas Asian countries, prepare write-up on one country studied",
-      "Practical (choose one): Play active part in activity with BB Asia members, OR visit BB Company in Asian region and give presentation, OR encourage Asian region members to visit Malaysia/join BB activities"
-    ],
-    "advanced": [
-      "Theory: Global Fellowship (history, set-up, activities), study BB in 2 overseas countries outside Asia",
-      "Practical: Write to at least 3 members from different non-Asian countries for 3+ months, introduce Malaysia’s culture, give presentation at Company Parade on one non-Asian BB country, OR prepare scrapbook on one non-Asian BB country"
-    ]
-  },
-  {
-    "id": "life_saving",
-    "name": "LIFE SAVING",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Water Safety & Rescue: Answer 6 questions",
-      "Resuscitation: Complete RLSS Resuscitation Award (First Aid Basic exempts)",
-      "Water tests: Reaching rescue, Throwing rescue, Buoyant aid accompanied rescue, Wade & pole rescue",
-      "Feet-first surface dive (1.5m deep, swim 10m, 2 strokes underwater)",
-      "2 defense actions (Reverse, Single Leg Block, Counter to Leg Clutch, Duck Away)",
-      "Swim 150m continuous (4 min limit): 50m head-up front, 50m sidestroke, 50m lifesaving backstroke (no arms) — Swimming Basic exempts"
-    ],
-    "advanced": [
-      "Requires First Aid Basic + Swimming Advanced",
-      "Water Safety & Rescue: Answer 6 questions (RLSS)",
-      "Emergency Aid: First Aid Basic exempts resuscitation/CPR/First Aid",
-      "Water tests: Reaching rescue (using clothing), Throwing rescue (1 min limit), Cross Chest Tow, Towing with non-rigid non-buoyant aid",
-      "Combined rescue (20m swim, 5m underwater search, exchange object, tow, EAR, recovery position)",
-      "Chin tow rescue, 25m underwater swim, Releases from 3 types of clutches + 3 towing techniques over 25m"
-    ]
-  },
-  {
-    "id": "martial_arts",
-    "name": "MARTIAL ARTS",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Good attendance & pass exam from accredited martial arts organisation",
-      "Judo: Green belt",
-      "Taekwondo/Karate: Blue belt"
-    ],
-    "advanced": [
-      "Judo: Brown belt",
-      "Taekwondo/Karate: Brown 2 belt"
-    ]
-  },
-  {
-    "id": "nature_awareness",
-    "name": "NATURE AWARENESS",
-    "cat": "Group A",
-    "grp": "grpa",
-    "adv": true,
-    "basic": [
-      "Attend course (3 months or 12 lessons)",
-      "Read ordinance survey map & use compass for simple direction finding",
-      "Know the country code",
-      "Undertake visits to local habitat, note flora & fauna",
-      "Draw sketch map of habitat with notes & drawings",
-      "Make small labelled collection (wild flowers, leaves, insects, rock fossils, shells) OR show interest in bird watching or fishing"
-    ],
-    "advanced": [
-      "Maintain visits, add further specimens",
-      "12km walk observing natural history en route",
-      "Use textbooks to identify specimens",
-      "Identify from specimens/photos: wild flowers, trees, fungi, insects, butterflies, mammals, birds, fish, rocks, fossils, shells",
-      "Understand different soils, bedrock, how habitats differ & factors affecting environment",
-      "Undertake simple project (bark rubbings, animal footprints, nature scrapbook, animal/plant sketching, etc.)"
-    ]
-  },
-  {
-    "id": "physical_training",
-    "name": "PHYSICAL TRAINING",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Theory: Attend course on basic principles of physical training, understanding need for warm-ups",
-      "Practical: Attend training sessions (½ hour each including warm-up, circuit training, farley, short distance jogging, variable training, movement training, physical efficiency exercise, warm down)",
-      "Show satisfactory improvement, achieve standard appropriate to age & natural ability"
-    ],
-    "advanced": [
-      "Theory: Attend course on functions of muscles, blood circulation, brain system during/after training, principles of anaerobic/aerobic training, lactate threshold",
-      "Practical: Show further improvement for another 1 session, lead other members in physical training, achieve standard appropriate to age & natural ability"
-    ]
-  },
-  {
-    "id": "safety",
-    "name": "SAFETY",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Present on: causes & prevention of accidents (home, school, water, road, sports) + personal physical safety",
-      "Organize safety campaign at school or local church",
-      "Conduct risk assessment of Company Parade meeting place"
-    ],
-    "advanced": [
-      "Research & present on Cyber Safety for young people: Digital Citizenship, Privacy & Security, Principles of Cyber Security, Cyberbullying, Personal Data & Identity Theft",
-      "Other topics as deemed appropriate by Officer/Instructor"
-    ]
-  },
-  {
-    "id": "sustainability",
-    "name": "SUSTAINABILITY",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Individually or in group: project contributing to at least 1 Sustainable Development Goal (SDG)",
-      "Directly positively impact local community within Company’s district/township",
-      "Complete project over minimum 3 sessions (total min 15 hours)",
-      "Submit post-project report (written, slides, or video)"
-    ],
-    "advanced": [
-      "Group of 2–20 members from at least 2 different Companies",
-      "Project contributes to at least 1 SDG NOT undertaken at Basic level by individual member",
-      "Directly positively impact local community",
-      "Complete project over minimum 6 sessions (total min 30 hours)",
-      "Submit post-project report (written, slides, or video)"
-    ]
-  },
-  {
-    "id": "social_entrepreneurship",
-    "name": "SOCIAL ENTREPRENEURSHIP",
-    "cat": "Group C",
-    "grp": "grpc",
-    "adv": true,
-    "basic": [
-      "Individual member participates in entrepreneurship project with a social enterprise, OR research study on social enterprise project outside Malaysia",
-      "Present summary highlighting: Goals & objectives, Venue & Time, Problem statement & solutions, Stakeholders, Impact on local community, Financials, Reflection"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "sports",
-    "name": "SPORTS",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Participate in activity for at least 1 academic year",
-      "Attend training sessions & show progress in personal performance",
-      "Actively involved in competitions at Company, School, State, National or International levels (squad/class/house/club levels not recognised)",
-      "Show knowledge of sport’s wider aspect (history, rules, competitions, etc.)",
-      "Note: Does not include swimming or athletics"
-    ],
-    "advanced": [
-      "Either: Continue same sport for another session, show further progress & skills, compete at higher level, if team sport play regular position",
-      "Or: Participate in another sport for another session and qualify as per Basic level"
-    ]
-  },
-  {
-    "id": "swimming",
-    "name": "SWIMMING",
-    "cat": "Group D",
-    "grp": "grpd",
-    "adv": true,
-    "basic": [
-      "Choose one test: 100m freestyle, 100m butterfly, 100m breaststroke, 100m backstroke, or 400m any style (with relevant time limits)",
-      "Plus: Tread water 30 seconds, swim 15m underwater in 17 seconds"
-    ],
-    "advanced": [
-      "Choose one test: 100m freestyle, 100m butterfly, 100m breaststroke, 100m backstroke, or Rampai individu (with harder time limits)",
-      "Plus: Dive from at least 2m height, swim 5.5m surface → dive to 1.6m → raise 500g weight → return to start (OR swim 18m underwater with dive/plunge), swim 400m freestyle in 11:56"
-    ]
-  },
-  {
-    "id": "water_adventure",
-    "name": "WATER ADVENTURE",
-    "cat": "Group B",
-    "grp": "grpb",
-    "adv": true,
-    "basic": [
-      "Choose activity: board sailing, blackwater rafting, jet skiing, motor cruising, tubing, sailing, snorkelling, kayaking, canoeing, scuba diving, etc.",
-      "Canoeing theory: Types of canoe & history, Water Safety Code, proper maintenance & storage",
-      "Canoeing practical: Carry canoe, demonstrate T rescue & H rescue, forward/backward paddling & emergency stop, canoe at least 1km and back",
-      "Note: Members with Malaysia Canoeing Association 2 Star qualify"
-    ],
-    "advanced": [
-      "Demonstrate all strokes taught (forward/backward paddling, emergency stops, sweep strokes, recovery, sculling draw, draw strokes, ferry glide)",
-      "Carry out running repairs on test canoe",
-      "Answer oral questions on canoe camping principles, safety, rules, access problems in own locality",
-      "Note: Malaysia Canoeing Association 3 Star qualifies; 10-day ‘Tunas Samudera’ automatically awards Advanced"
-    ]
-  },
-  {
-    "id": "junior_section",
-    "name": "JUNIOR SECTION SERVICE BADGE",
-    "cat": "Service Awards",
-    "grp": "svc",
-    "adv": false,
-    "imgKey": "junior_section",
-    "isLeft": true,
-    "basic": [
-      "Completed at least three years of service in Junior Section",
-      "Awarded only when the member is in the Senior Section"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "one_year",
-    "name": "ONE YEAR SERVICE BADGE",
-    "cat": "Service Awards",
-    "grp": "svc",
-    "adv": false,
-    "imgKey": "one_year",
-    "isLeft": true,
-    "basic": [
-      "Served for one session/year",
-      "Must be an example to other Members (good conduct, role model)",
-      "Shown improvement in: Spiritually, Physically, Socially, and Educationally",
-      "Puts into practice what the Brigade taught",
-      "Attendance at 80% and above at Parades and Christian Education Classes",
-      "Members may collect multiple Service Badges during service"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "three_year",
-    "name": "THREE YEAR SERVICE BADGE",
-    "cat": "Service Awards",
-    "grp": "svc",
-    "adv": false,
-    "imgKey": "three_year",
-    "isLeft": true,
-    "basic": [
-      "Served for three years/sessions with good conduct",
-      "Fulfilled all requirements of the One Year Service Badge",
-      "Awarded and worn after the third session"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "long_year",
-    "name": "LONG YEAR SERVICE BADGE",
-    "cat": "Service Awards",
-    "grp": "svc",
-    "adv": false,
-    "imgKey": "long_year",
-    "isLeft": true,
-    "basic": [
-      "Served for not less than 5 years/sessions",
-      "Total of 5 years does not need to be consecutive",
-      "Awarded and worn after the fifth session"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "link",
-    "name": "LINK BADGE",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "link",
-    "isLeft": true,
-    "basic": [
-      "Awarded upon promotion from Junior Section to Senior Section",
-      "Must have completed at least one year in Junior Section",
-      "Must have attained at least two Junior Section Achievement Awards",
-      "Attendance must be at least 80% in Junior Section",
-      "Awarded only after Member has joined Senior Section for at least three months",
-      "Purpose: encourage continued involvement in Senior Section"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "founders_award",
-    "name": "FOUNDER'S AWARD",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "founders_award",
-    "isLeft": true,
-    "basic": [
-      "Must be a President's Award holder",
-      "Maximum age: 20 years old",
-      "Show loyalty to Company, accept leadership and responsibility",
-      "Complete criteria in latest Founder’s Award Guideline",
-      "40 hours of community service",
-      "Continue membership in Senior Section for further at least two (2) years",
-      "Attend interview by State Commissioner",
-      "Character Assessment by: Parent, Teacher, Captain, Chaplain"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "presidents_award",
-    "name": "PRESIDENT'S AWARD",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "presidents_award",
-    "isLeft": true,
-    "basic": [
-      "The applicant must be at least 15 years and an NCO in the Company. The maximum age to apply for this award is by 19 years old, based on calendar age (refer to page 109).",
-      "NCO’s Proficiency Star (Advanced Level).",
-      "Christian Education (Advanced Level).",
-      "Drill (Advanced Level).",
-      "Recruitment (Basic Level) — NOTE: Recruitment (Advanced) does not count towards the four (4) Advanced Proficiency Awards.",
-      "At least three years of service in the Senior Section.",
-      "You need to earn at least 6 awards in total, spread across Groups A, B, C, and D (with at least one award from each group). Among those 6 awards, at least 2 must be Basic Level and at least 4 must be Advanced Level. (NOTE: Compulsory awards like Target, Christian Ed, Drill, and Recruitment do not count towards this requirement.)"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "gold_award",
-    "name": "GOLD AWARD (Junior Section)",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "gold_award",
-    "isLeft": true,
-    "basic": [
-      "Highest award in the Junior Section",
-      "Members continue wearing this award in the Senior Section"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "dofe",
-    "name": "DUKE OF EDINBURGH",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "dofe_gold",
-    "isLeft": true,
-    "basic": [
-      "Awarded for completion in: Physical Recreation, Adventurous Journey, Skills, Community Service",
-      "Bronze Level: 14 years old (15 hours PR/Skills/CS, 2 days/1 night Adventurous Journey)",
-      "Silver Level: 15 years old (30 hours PR/Skills/CS, 3 days/2 nights Adventurous Journey)",
-      "Gold Level: 16 years old (60 hours PR/Skills/CS, 4 days/3 nights Adventurous Journey, Residential Project)"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "bronze_scholastic",
-    "name": "BRONZE SCHOLASTIC AWARD",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "bronze_scholastic",
-    "isLeft": true,
-    "basic": [
-      "Applicant must have obtained at least 3A's and 1B's in final year of examination or 6th year of Primary education",
-      "Did not fail in any papers and subjects in the official examination recognised by the MOE"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "silver_scholastic",
-    "name": "SILVER SCHOLASTIC AWARD",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "silver_scholastic",
-    "isLeft": true,
-    "basic": [
-      "Applicant must have obtained at least 4A's and 2B's in third year of Secondary education or final year of Lower Secondary",
-      "Must have achieved qualifying results on the first attempt",
-      "Did not fail in any papers and subjects in the official examination recognised by MOE"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "gold_scholastic",
-    "name": "GOLD SCHOLASTIC AWARD",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "gold_scholastic",
-    "isLeft": true,
-    "basic": [
-      "Applicant must have obtained at least 3A's and the rest of the papers/subjects must be at least Credits/C in final year of Secondary education",
-      "Must have achieved qualifying results on the first attempt",
-      "Did not fail any papers in the official examination recognised by MOE"
-    ],
-    "advanced": null
-  },
-  {
-    "id": "nco_proficiency",
-    "name": "NCO PROFICIENCY",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": true,
-    "imgKey": "nco_proficiency",
-    "isLeft": true,
-    "basic": [
-      "Basic NCO Certificate: Awarded upon completion and passing of syllabus of Basic NCO Training conducted at Brigade or State level"
-    ],
-    "advanced": [
-      "Advanced Level — NCO Proficiency Star: Minimum rank Lance Corporal, attended course conducted at Brigade level, awarded upon completing and passing assessment"
-    ]
-  },
-  {
-    "id": "link",
-    "name": "LINK BADGE",
-    "cat": "Special Awards",
-    "grp": "spl",
-    "adv": false,
-    "imgKey": "link",
-    "isLeft": true,
-    "basic": [
-      "Awarded upon promotion from Junior Section to Senior Section",
-      "Must have completed at least one year in Junior Section",
-      "Must have attained at least two Junior Section Achievement Awards",
-      "Attendance must be at least 80% in Junior Section",
-      "Awarded only after Member has joined Senior Section for at least three months",
-      "Purpose: encourage continued involvement in Senior Section"
-    ],
-    "advanced": null
-  }
+  ...[
+    ['Compulsory', COMPULSORY],
+    ['Group A', GROUP_A],
+    ['Group B', GROUP_B],
+    ['Group C', GROUP_C],
+    ['Group D', GROUP_D],
+  ].flatMap(([cat, badges]) => badges
+    .filter(badge => !bandAwards.has(badge.id) || badge.id === 'bandsman')
+    .sort(compareProficiencyBadges)
+    .map(badge => ({
+      ...badge,
+      cat,
+      name: badge.id === 'bandsman' ? 'BAND PROFICIENCY AWARDS' : badge.name,
+      searchTerms: badge.id === 'bandsman' ? 'bandsman buglers drummers pipers drum major' : '',
+      ...handbookProficiency[badge.id],
+    }))),
+  ...[
+    ['Service Awards', 'svc', [
+      ['link', 'LINK BADGE'],
+      ['junior_section', 'JUNIOR SECTION SERVICE BADGE'],
+      ['one_year', 'ONE YEAR SERVICE BADGE'],
+      ['three_year', 'THREE YEAR SERVICE BADGE'],
+      ['long_year', 'LONG YEAR SERVICE BADGE'],
+    ]],
+    ['Special Awards', 'spl', [
+      ['bronze_scholastic', 'BRONZE SCHOLASTIC AWARD'],
+      ['silver_scholastic', 'SILVER SCHOLASTIC AWARD'],
+      ['gold_scholastic', 'GOLD SCHOLASTIC AWARD'],
+      ['nco_proficiency', 'NCO PROFICIENCY'],
+      ['presidents_award', 'PRESIDENT’S AWARD'],
+      ['founders_award', 'FOUNDER’S AWARD'],
+      ['dofe', 'DUKE OF EDINBURGH INTERNATIONAL YOUTH AWARD', 'dofe_gold'],
+      ['gold_award', 'GOLD AWARD (JUNIOR SECTION)'],
+    ]],
+  ].flatMap(([cat, grp, awards]) => awards.map(([id, name, imgKey = id]) => ({
+    id, name, cat, grp, imgKey, isLeft: true,
+    adv: Boolean(HANDBOOK_OTHER_AWARDS[id].advanced),
+    ...HANDBOOK_OTHER_AWARDS[id],
+  }))),
 ];
 
 /* BB Resources data */
@@ -1045,27 +311,6 @@ const SONGS = [
       Amen.`,
     note: "Sung at the close of the day. All stand to attention."
   }
-];
-
-const BUGLE_CALLS = [
-  { name: 'Reveille (Rouse)', desc: 'Roll call for the start of the day, used to wake members in the early morning.', time: 'Dawn · Camp Mornings' },
-  { name: 'Warning for Parade', desc: 'Warning members and officers to make final preparations before falling in (usually played 15 mins before).', time: '15 Mins Before Parade' },
-  { name: 'Fall In', desc: 'Calling members and officers to fall in. Should be in Sedia position when hearing this call.', time: 'Parade Assembly' },
-  { name: 'Dismiss (or No Parade)', desc: 'Signalling to members and officers for dismissal.', time: 'End of Day/Parade' },
-  { name: 'Retreat (Sunset)', desc: 'Played at the end of a BB parade during dismissal. Often played in conjunction with lowering the flag.', time: 'Sunset · Flag Lowering' },
-  { name: 'Tattoo (Last Post)', desc: 'Played at night before bedtime. Signal for members to get ready to retire for the night.', time: 'Bedtime Signal' },
-  { name: 'Lights Out', desc: 'To indicate that all lights should be turned off for the night.', time: 'Sleep Signal' },
-  { name: 'General Salute', desc: 'Played when a general salute is given, especially during an inspection of the Guard of Honor.', time: 'Formal Inspections' },
-  { name: 'Officers', desc: 'Calling specifically for officers to assemble / fall in.', time: 'Officers Only' },
-  { name: 'Dinner Call (1st & 2nd)', desc: 'Notifying members and officers to gather for dinner or meals.', time: 'Meal Times' },
-  { name: 'Orderly Sergeants', desc: 'Calling specifically for Orderly Sergeant to fall in during parade.', time: 'NCO Duty Call' },
-  { name: 'Fire Alarm', desc: 'Used as a signal to alert members to an emergency.', time: 'EMERGENCY' },
-];
-
-const DOWNLOADS = [
-  { icon: '📋', name: 'Coming Soon', size: 'PDF · Updated 2026' },
-  { icon: '📋', name: 'Coming Soon', size: 'PDF · Updated 2026' },
-  { icon: '📋', name: 'Coming Soon', size: 'PDF · Updated 2026' },
 ];
 
 /* Memory game word pairs */
@@ -1464,19 +709,14 @@ function svgChevrons(count, rank) {
 function renderArrangement(s) {
   /* ── Right arm ── */
   const rightBadges = ALL_PROF.filter(b => s.badges[b.id] && (s.badges[b.id].basic || s.badges[b.id].advanced));
-  rightBadges.sort((a, b) => {
-    if (a.id === 'target') return -1;
-    if (b.id === 'target') return 1;
-    return a.name.localeCompare(b.name);
-  });
+  rightBadges.sort(compareProficiencyBadges);
 
   let rightHTML = '';
   if (rightBadges.length === 0) {
     rightHTML = '<div class="arm-empty">No proficiency badges selected yet.</div>';
   } else {
-    /* Split into rows of 5 */
-    for (let i = 0; i < rightBadges.length; i += 5) {
-      const rowBadges = rightBadges.slice(i, i + 5);
+    for (let i = 0; i < rightBadges.length; i += PROFICIENCY_BADGES_PER_ROW) {
+      const rowBadges = rightBadges.slice(i, i + PROFICIENCY_BADGES_PER_ROW);
       const isFirst = (i === 0);
       rightHTML += `<div class="right-arm-row ${isFirst ? 'first-row' : ''}">`;
       rowBadges.forEach(b => {
@@ -1665,8 +905,8 @@ function renderSummary(s) {
   if (sp.nco_proficiency) { splCount++; splEarned.add('nco_proficiency'); }
   splCount = Math.min(8, splCount);
 
-  const SVCBadgeDefs = BADGE_REQS.filter(b => b.grp === 'svc');
-  const SPLBadgeDefs = BADGE_REQS.filter(b => b.grp === 'spl' && b.id !== 'link'); // Ignore link badge for stats out of 8
+  const SVCBadgeDefs = BADGE_REQS.filter(b => b.grp === 'svc' && b.id !== 'link');
+  const SPLBadgeDefs = BADGE_REQS.filter(b => b.grp === 'spl');
 
   document.getElementById('summary-cats').innerHTML =
     catCard('Compulsory Awards', compEarned.size, COMPULSORY.length, COMPULSORY, compEarned) +
@@ -1898,18 +1138,23 @@ function openReqModal(index) {
 
   const renderLi = (reqs) => {
     return reqs.map(r => {
-      if (r.startsWith('  - ')) {
-        return `<li class="sub-req">${r.substring(4)}</li>`;
-      }
-      return `<li>${r}</li>`;
+      const subRequirement = r.startsWith('  - ');
+      const text = (subRequirement ? r.slice(4) : r).replace(/[&<>]/g, character =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character]);
+      return `<li${subRequirement ? ' class="sub-req"' : ''}>${text}</li>`;
     }).join('');
   };
 
+  const commonHTML = b.common?.length ? `
+    <div class="req-modal-section">
+      <h4>Requirements that apply across levels</h4>
+      <ul>${renderLi(b.common)}</ul>
+    </div>` : '';
   let basicHTML = '';
   if (b.basic && b.basic.length) {
     basicHTML = `
       <div class="req-modal-section">
-        <h4>Basic Requirements:</h4>
+        <h4>${b.adv || b.id === 'target' ? 'Basic requirements' : 'Requirements'}</h4>
         <ul>${renderLi(b.basic)}</ul>
       </div>`;
   }
@@ -1918,17 +1163,8 @@ function openReqModal(index) {
   if (b.advanced && b.advanced.length) {
     advHTML = `
       <div class="req-modal-section adv-sec">
-        <h4>Advanced Requirements:</h4>
+        <h4>Advanced requirements</h4>
         <ul>${renderLi(b.advanced)}</ul>
-      </div>`;
-  }
-
-  // If both empty (like Service awards)
-  if (!basicHTML && !advHTML) {
-    basicHTML = `
-      <div class="req-modal-section">
-        <h4>Requirements:</h4>
-        <ul><li>Awarded upon fulfilling the specific service duration or special criteria as stipulated by Boys' Brigade regulations.</li></ul>
       </div>`;
   }
 
@@ -1937,6 +1173,8 @@ function openReqModal(index) {
       <img class="req-modal-img" src="${imgUrl || ''}" alt="${b.name}">
       <div class="req-modal-title">${b.name}</div>
     </div>
+    <p class="req-modal-source">Senior Member’s Handbook, pre-published August 2024 · pp. ${b.pages}</p>
+    ${commonHTML}
     ${basicHTML}
     ${advHTML}
   `;
@@ -1961,7 +1199,7 @@ function renderRequirements() {
   const lv = document.getElementById('lv-filter').value;
 
   currentReqsList = BADGE_REQS.filter(b => {
-    if (query && !b.name.toLowerCase().includes(query) && !b.cat.toLowerCase().includes(query)) return false;
+    if (query && !`${b.name} ${b.cat} ${b.searchTerms || ''}`.toLowerCase().includes(query)) return false;
     if (cat && b.cat !== cat) return false;
     if (lv === 'basic' && b.adv) return false;
     if (lv === 'advanced' && !b.adv) return false;
@@ -1993,71 +1231,6 @@ document.getElementById('lv-filter').addEventListener('change', renderRequiremen
 
 
 /* ══════════════════════════════════════════════════════════
-   08. COMPONENT 6 — BB RESOURCES BUILDER
-══════════════════════════════════════════════════════════ */
-function openSongModal(index) {
-  const s = SONGS[index];
-  document.getElementById('song-modal-content').innerHTML = `
-    <div class="req-modal-header">
-      <div class="req-modal-title">${s.title}</div>
-    </div>
-    <div class="req-modal-section">
-      <div class="song-text-popup">${s.lyrics}</div>
-      <div class="song-note-popup">${s.note}</div>
-    </div>
-  `;
-  document.getElementById('song-modal').classList.add('show');
-}
-
-function closeSongModal() {
-  document.getElementById('song-modal').classList.remove('show');
-}
-
-document.getElementById('song-modal-close').addEventListener('click', closeSongModal);
-document.getElementById('song-modal').addEventListener('click', (e) => {
-  if (e.target === document.getElementById('song-modal')) closeSongModal();
-});
-
-function buildResources() {
-  document.getElementById('song-grid').innerHTML = SONGS.map((s, idx) => `
-    <div class="song-res-card" onclick="openSongModal(${idx})">
-      <div class="song-res-info">
-        <div class="song-res-title">${s.title}</div>
-        <div class="song-res-note">${s.note}</div>
-      </div>
-      <div class="song-res-icon">🎵</div>
-    </div>
-  `).join('');
-
-  document.getElementById('bugle-grid').innerHTML = BUGLE_CALLS.map(bc => `
-    <div class="bugle-card">
-      <div class="bugle-main">
-        <div class="bugle-name">${bc.name}</div>
-        <div class="bugle-desc">${bc.desc}</div>
-        <div class="bugle-time">${bc.time}</div>
-      </div>
-      <div class="bugle-player">
-        <button class="bugle-play-btn" disabled title="Recording coming soon">
-          <i class="fa-solid fa-play"></i> Coming Soon
-        </button>
-      </div>
-    </div>`).join('');
-  document.getElementById('dl-grid').innerHTML = DOWNLOADS.map(d => `
-    <div class="dl-card">
-      <div class="dl-icon">${d.icon}</div>
-      <div class="dl-info">
-        <div class="dl-name">${d.name}</div>
-        <div class="dl-size">${d.size}</div>
-      </div>
-      <button class="dl-btn">View</button>
-    </div>`).join('');
-}
-
-
-
-
-
-/* ══════════════════════════════════════════════════════════
    11. SHARED: MASTER RENDER + TAB NAV + MOBILE SHEET
 ══════════════════════════════════════════════════════════ */
 
@@ -2069,13 +1242,13 @@ function render(state) {
 }
 
 /* Tab navigation (Sync desktop and bottom mobile nav) */
-document.querySelectorAll('.tab-btn, .bottom-nav-item').forEach(btn => {
+document.querySelectorAll('.tab-btn, .bottom-nav-item, [data-progress-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const tabId = btn.dataset.tab;
+    const tabId = btn.dataset.progressTab || btn.dataset.tab;
 
     // Update active class for all controls (Top & Bottom)
     document.querySelectorAll('.tab-btn, .bottom-nav-item').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tabId);
+      b.classList.toggle('active', b.dataset.tab === (tabId === 'summary' ? 'arrangement' : tabId));
     });
 
     // Show correct section
@@ -3890,7 +3063,6 @@ document.getElementById('puzzle-start-btn').addEventListener('click', pzStart);
   document.body.dataset.activeTab = 'arrangement';
   buildSelectorContent(document.getElementById('sidebar-body'));
   buildSelectorContent(document.getElementById('sheet-body'));
-  buildResources();
   renderRequirements();
   initJourneyPuzzle();
   BadgeState.subscribe(render);

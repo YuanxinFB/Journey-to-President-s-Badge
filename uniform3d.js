@@ -3121,7 +3121,7 @@
     if (!rightArmlet) return;
     const { ctx, texture, mesh } = rightArmlet;
     const badges = ALL_PROF.filter(({ id }) => state.badges[id]?.basic || state.badges[id]?.advanced);
-    badges.sort((a, b) => (b.id === 'target') - (a.id === 'target') || a.name.localeCompare(b.name));
+    badges.sort(compareProficiencyBadges);
     const rankCounts = { 'Lance Corporal': 1, 'Corporal': 2, 'Sergeant': 3, 'Staff Sergeant': 4 };
     const stripes = rankCounts[window.BBMUniform3D.state.rank] || 0;
     mesh.visible = badges.length > 0 || stripes > 0;
@@ -3129,7 +3129,7 @@
 
     paintArmletCloth(ctx);
 
-    const margin = 38, rowGap = 8, columnGap = 18, columns = 5;
+    const margin = 38, rowGap = 8, columnGap = 18, columns = PROFICIENCY_BADGES_PER_ROW;
     const stripeThickness = 27, stripeSpacing = 37;
     const chevronHeight = stripes ? stripeThickness + (stripes - 1) * stripeSpacing : 0;
     const chevronTop = ARMLET_HEIGHT - 29 - chevronHeight;
@@ -3146,7 +3146,7 @@
       const row = Math.floor(index / columns);
       const start = row * columns;
       const items = Math.min(columns, badges.length - start);
-      const startX = (ARMLET_WIDTH - (items - 1) * pitch) / 2;
+      const startX = (ARMLET_WIDTH - ((row === 0 ? columns : items) - 1) * pitch) / 2;
       paintBadge(ctx, RIGHT_IMAGES[id],
         startX + (index - start) * pitch, margin + row * (size + rowGap) + size / 2,
         size, state.badges[id].advanced);
